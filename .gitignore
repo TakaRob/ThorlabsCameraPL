@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+
+# Thorlabs SDK binary libraries (large, proprietary)
+ThorlabsLinuxApp/sdk/*.so
+
+# Extracted SDK package
+Scientific_Camera_Interfaces/
+
+# Captures (user data)
+ThorlabsLinuxApp/captures/
+
+# OS junk
+.DS_Store
+Thumbs.db
