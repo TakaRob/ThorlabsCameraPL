@@ -13,6 +13,9 @@ Scientific_Camera_Interfaces/
 # Captures (user data)
 ThorlabsLinuxApp/captures/
 
+# SDK zip archive
+*.zip
+
 # OS junk
 .DS_Store
 Thumbs.db
