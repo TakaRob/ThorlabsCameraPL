@@ -25,29 +25,29 @@ ThorlabsLinuxApp/
 
 ## Setup
 
-### 1. Create the virtual environment and install dependencies
+### 1. Download the Thorlabs SDK
+
+Download the **"Linux SDK for Scientific Cameras"** zip from:
+
+> **https://www.thorlabs.com/software-pages/thorcam**
+
+Look for "Scientific Camera Interfaces" under the Software section. Download the Linux zip file and place it directly inside the `ThorlabsLinuxApp/` folder. Do not unzip it — `setup.sh` handles that automatically.
+
+### 2. Run the one-time setup
 
 ```bash
 cd ThorlabsLinuxApp
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-```
-
-### 2. Run the one-time system setup
-
-This installs udev rules so your user can access the camera without root, copies the SDK shared libraries to `/usr/local/lib`, and verifies GLIBCXX compatibility. You only need to do this once per machine.
-
-```bash
 sudo ./setup.sh
 ```
 
-What `setup.sh` does:
+`setup.sh` does everything automatically:
 
-1. Creates `/etc/udev/rules.d/99-thorlabs.rules` granting read/write access to Thorlabs USB devices (vendor ID `1313`).
-2. Reloads the udev daemon.
-3. Copies all `.so` files from `sdk/` to `/usr/local/lib/` and runs `ldconfig`.
-4. Checks that GLIBCXX 3.4.25 is present on the system.
+1. **Extracts the SDK zip** — finds and copies the 64-bit `.so` libraries into `sdk/` and the Python bindings into `thorlabs_tsi_sdk/`.
+2. **Installs udev rules** at `/etc/udev/rules.d/99-thorlabs.rules` granting read/write access to Thorlabs USB devices (vendor ID `1313`).
+3. **Reloads the udev daemon.**
+4. **Copies `.so` files** to `/usr/local/lib/` and runs `ldconfig`.
+5. **Checks** that GLIBCXX 3.4.25 is present on the system.
+6. **Creates a Python virtual environment** and installs dependencies (if `venv/` doesn't already exist).
 
 ### 3. Unplug and re-plug the camera
 
@@ -77,22 +77,30 @@ This activates the virtual environment, sets `LD_LIBRARY_PATH` to the bundled SD
 
 | Control | Action |
 |---|---|
+| **Filename** textbox | Type a name (e.g. `sample1`) — extension is added automatically. Leave blank for a timestamp-based name. |
 | **Exposure (ms)** spinbox | Type a value or use arrows (range: 0.1–5000 ms) |
-| **Capture** button | Saves the current frame as a PNG |
-| **Saved Images** list | Shows thumbnails of all captures, newest first |
-| Double-click a thumbnail | Previews the image below the list |
+| **Capture** button | Saves the current frame as a `.png` |
+| **Record** / **Stop** button | Starts/stops video recording as `.avi` (MJPG, 20 fps) |
+| **Zoom** slider | Zoom the live view from 0.1x to 10x |
+| Mouse wheel on live view | Zoom in/out |
+| Click-drag on live view | Pan when zoomed in |
+| Double-click live view | Reset zoom to fit |
+| **Fit** button | Reset zoom to fit-to-window |
+| **Saved Files** list | Shows thumbnails of all captures and videos, newest first |
+| Double-click a thumbnail | Previews images; opens videos in your system player |
 | **Open Folder** button | Opens the `captures/` directory in your file manager |
-| Close the window | Stops acquisition and exits cleanly |
+| Close the window | Stops any recording, releases camera, and exits cleanly |
 
-### Where are images saved?
+### Where are files saved?
 
-All captured images are saved to:
+All captured images and videos are saved to:
 
 ```
 ThorlabsLinuxApp/captures/
 ```
 
-Files are named `capture_YYYYMMDD_HHMMSS_mmm.png` (timestamp with milliseconds).
+- Images: `<name>.png` or `capture_YYYYMMDD_HHMMSS_mmm.png` if no name is entered.
+- Videos: `<name>.avi` or `capture_YYYYMMDD_HHMMSS_mmm.avi` if no name is entered.
 
 ## Troubleshooting
 
@@ -148,7 +156,7 @@ Messages like `QFontDatabase: Cannot find font directory` are harmless and don't
 
 ## SDK Libraries
 
-The `sdk/` folder contains the Thorlabs native shared libraries for Linux (x86_64). These were extracted from the official "Scientific Camera Interfaces" download from Thorlabs (`SDK/Native_Toolkit/bin/Native_64_lib/`). The required files are:
+The `sdk/` folder contains the Thorlabs native shared libraries for Linux (x86_64). These are automatically extracted by `setup.sh` from the official [Scientific Camera Interfaces](https://www.thorlabs.com/software-pages/thorcam) download (`SDK/Native_Toolkit/bin/Native_64_lib/`). The required files are:
 
 | Library | Purpose |
 |---|---|
