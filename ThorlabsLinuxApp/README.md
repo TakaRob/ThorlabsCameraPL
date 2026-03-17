@@ -148,6 +148,23 @@ Verify with:
 
 ```bash
 strings /usr/lib/x86_64-linux-gnu/libstdc++.so.6 | grep GLIBCXX_3.4.25
+
+### Qt platform plugin "xcb" could not be initialized
+
+If you see:
+
+```
+qt.qpa.plugin: Could not load the Qt platform plugin "xcb" ...
+This application failed to start because no Qt platform plugin could be initialized.
+```
+
+It usually means a required X11 runtime library is missing. On Ubuntu/Debian, the most common one is:
+
+```bash
+sudo apt-get install libxcb-xinerama0
+```
+
+After installing it, rerun `./run.sh`.
 ```
 
 ### Qt font warnings in the terminal

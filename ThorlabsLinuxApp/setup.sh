@@ -10,8 +10,32 @@ VENV_DIR="$SCRIPT_DIR/venv"
 echo "=== Thorlabs CS165CU One-Time Setup ==="
 echo ""
 
+# --- Step 0: Install system dependencies (best-effort) ---
+# The PyQt5 wheels bundle Qt, but the X11 platform plugin (xcb) still relies on
+# a few distro-provided libxcb* runtime libraries.
+echo "[0/6] Checking system dependencies for the Qt GUI..."
+if command -v apt-get >/dev/null 2>&1; then
+    echo "  Detected apt-get. Installing Qt xcb runtime deps (best-effort)..."
+    set +e
+    sudo apt-get update
+    sudo apt-get install -y libxcb-xinerama0 >/dev/null 2>&1
+    status=$?
+    set -e
+    if [ $status -eq 0 ]; then
+        echo "  OK: libxcb-xinerama0 installed (or already present)."
+    else
+        echo "  WARNING: Could not install libxcb-xinerama0 via apt-get."
+        echo "  If you see: 'Could not load the Qt platform plugin \"xcb\"', install it manually:"
+        echo "    sudo apt-get install libxcb-xinerama0"
+    fi
+else
+    echo "  apt-get not found; skipping system dependency install."
+    echo "  If you see: 'Could not load the Qt platform plugin \"xcb\"', install libxcb-xinerama (distro package)."
+fi
+echo ""
+
 # --- Step 1: Extract SDK zip if present ---
-echo "[1/5] Checking for SDK zip archive..."
+echo "[1/6] Checking for SDK zip archive..."
 
 ZIP_FILE=$(find "$SCRIPT_DIR" -maxdepth 1 -name '*.zip' -print -quit 2>/dev/null)
 
@@ -52,7 +76,7 @@ fi
 echo ""
 
 # --- Step 2: Verify SDK .so files exist ---
-echo "[2/5] Checking SDK shared libraries..."
+echo "[2/6] Checking SDK shared libraries..."
 
 SO_COUNT=$(find "$SDK_DIR" -maxdepth 1 -name '*.so' 2>/dev/null | wc -l)
 if [ "$SO_COUNT" -eq 0 ]; then
@@ -73,7 +97,7 @@ fi
 echo ""
 
 # --- Step 3: Install udev rules for Thorlabs USB devices ---
-echo "[3/5] Installing udev rules for Thorlabs cameras..."
+echo "[3/6] Installing udev rules for Thorlabs cameras..."
 
 if [ -f "$RULES_FILE" ]; then
     echo "  udev rules already exist at $RULES_FILE, overwriting..."
@@ -93,7 +117,7 @@ echo "  Done. USB permissions are now set for Thorlabs devices."
 echo ""
 
 # --- Step 4: Install .so files into /usr/local/lib ---
-echo "[4/5] Installing SDK shared libraries to /usr/local/lib..."
+echo "[4/6] Installing SDK shared libraries to /usr/local/lib..."
 
 sudo cp "$SDK_DIR"/*.so /usr/local/lib/
 sudo ldconfig
@@ -101,7 +125,7 @@ echo "  Libraries installed and ldconfig refreshed."
 echo ""
 
 # --- Step 5: Verify GLIBCXX version ---
-echo "[5/5] Checking GLIBCXX compatibility..."
+echo "[5/6] Checking GLIBCXX compatibility..."
 if /usr/bin/strings /usr/lib/x86_64-linux-gnu/libstdc++.so.6 2>/dev/null | grep -q 'GLIBCXX_3.4.25'; then
     echo "  GLIBCXX_3.4.25 found. Compatible."
 else
